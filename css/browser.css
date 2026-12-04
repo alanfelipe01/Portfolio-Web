@@ -6,6 +6,7 @@
 
 .browser-window { width: 800px; height: 585px; }
 .browser-window .window-title img { vertical-align: middle; image-rendering: pixelated; }
+.browser-window .window-buttons button { font-family: var(--interface-font); }
 
 .browser-toolbar, .explorer-search {
     display: flex;
@@ -26,7 +27,7 @@
     font: 14px var(--interface-font);
     cursor: pointer;
 }
-.browser-toolbar button { min-width: 34px; font: bold 19px Arial, sans-serif; }
+.browser-toolbar button { min-width: 34px; font: bold 19px var(--interface-font); }
 .browser-toolbar button:disabled { color: #777; cursor: default; }
 .browser-toolbar button:active:enabled, .explorer-search button:active, .project-actions button:active, .browser-window .project-actions a:active {
     border-color: #404040 white white #404040;
@@ -94,7 +95,7 @@
     padding: 20px;
     background: white;
     color: #111;
-    font-family: Tahoma, Arial, sans-serif;
+    font-family: var(--interface-font);
     user-select: text;
     overflow-wrap: anywhere;
 }
@@ -147,7 +148,7 @@
 .archive-home-directory .archive-entry img { width: 48px; height: 48px; }
 .archive-entry strong, .archive-entry small { display: block; }
 .archive-entry strong { font: bold 16px var(--interface-font); }
-.archive-entry small { margin-top: 5px; color: #414141; font: 13px/1.4 Tahoma, Arial, sans-serif; }
+.archive-entry small { margin-top: 5px; color: #414141; font: 13px/1.4 var(--interface-font); }
 .archive-home-directory .archive-entry small { display: none; }
 .project-browser {
     display: grid;
