@@ -57,15 +57,25 @@
         return node;
     }
 
-    function gallery(images) {
-        const grid = element("div", "", "archive-gallery");
+    function gallery(images, thumbnails = false) {
+        const grid = element("div", "", thumbnails ? "archive-gallery event-gallery" : "archive-gallery");
         for (const { src, alt, caption } of images) {
             const figure = element("figure");
             const img = element("img");
             img.src = src;
             img.alt = alt;
             img.loading = "lazy";
-            figure.append(img);
+            if (thumbnails) {
+                const link = element("a");
+                link.href = src;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.setAttribute("aria-label", "Ampliar foto: " + alt + " (nova aba)");
+                link.append(img);
+                figure.append(link);
+            } else {
+                figure.append(img);
+            }
             if (caption) figure.append(element("figcaption", caption));
             grid.append(figure);
         }
@@ -218,12 +228,19 @@
     }
 
     function renderCertifications() {
-        if (!certifications.length) page.append(note("Nenhum curso ou certificado publicado ainda."));
+        if (!certifications.length) {
+            const empty = element("div", "", "certificate-empty");
+            empty.append(icon("assets/icons/curriculo.svg", 40), note("Nenhum curso ou certificado publicado ainda."));
+            page.append(empty);
+        }
         for (const cert of certifications) {
-            const card = element("article", "", "archive-record");
-            card.append(element("h3", cert.name), element("p", [cert.institution, cert.date].filter(Boolean).join(" · ")));
-            if (cert.image) card.append(gallery([cert.image]));
-            if (cert.href) card.append(externalLink("Abrir certificado", cert.href));
+            const card = element("article", "", "archive-record certificate-record");
+            const content = element("div", "", "certificate-content");
+            content.append(element("h3", cert.name));
+            if (cert.institution || cert.date) content.append(element("p", [cert.institution, cert.date].filter(Boolean).join(" · ")));
+            if (cert.image) content.append(gallery([cert.image]));
+            if (cert.href) content.append(externalLink("Abrir certificado", cert.href));
+            card.append(icon("assets/icons/curriculo.svg", 40), content);
             page.append(card);
         }
     }
@@ -231,19 +248,19 @@
     function renderEvents() {
         if (!events.length) page.append(note("Nenhum evento publicado ainda."));
         for (const event of events) {
-            const card = element("article", "", "archive-record");
-            card.append(element("h3", event.name), element("p", event.description));
+            const card = element("article", "", "archive-record event-record");
+            const header = element("div", "", "event-record-heading");
+            header.append(icon("assets/icons/eventos.svg", 32), element("h3", event.name));
+            card.append(header, element("p", event.description));
             if (event.images?.length) {
-                const eventGallery = gallery(event.images);
-                eventGallery.classList.add("event-gallery");
-                card.append(eventGallery);
+                card.append(gallery(event.images, true));
             }
             const project = projects.find(item => item.slug === event.project);
             if (project) card.append(routeButton("projetos/" + project.slug, "Conhecer " + project.name, "archive-link"));
             page.append(card);
         }
         if (photos.length) {
-            page.append(element("h3", "Galeria de fotos"), gallery(photos));
+            page.append(element("h3", "Galeria de fotos"), gallery(photos, true));
         }
     }
 

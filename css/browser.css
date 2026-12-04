@@ -192,10 +192,27 @@
 .project-highlights div { padding: 8px 10px; border: 1px solid #d4d4d4; background: #f7f7f7; }
 .project-highlights dt { color: var(--window-title-background); font: bold 15px var(--interface-font); }
 .project-highlights dd { margin: 3px 0 0; line-height: 1.35; }
-.event-gallery { grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 180px)); margin-top: 12px; }
-.event-gallery img { height: 220px; object-fit: contain; }
-.event-gallery figure:has(img[src="assets/images/nasa-space-apps-trabalho.jpeg"]) { overflow: hidden; }
-.event-gallery img[src="assets/images/nasa-space-apps-trabalho.jpeg"] { transform: scale(1.25); transform-origin: 95% 80%; }
+.event-record { padding: 14px; border-color: white #808080 #808080 white; background: #ededed; }
+.event-record-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.event-record-heading img, .certificate-record > img, .certificate-empty > img { flex: none; image-rendering: pixelated; }
+.browser-viewport .event-record-heading h3 { margin: 0; padding: 0; border: 0; }
+.browser-viewport .event-record p { margin-bottom: 10px; font-size: 14px; }
+.event-gallery { grid-template-columns: repeat(auto-fill, minmax(72px, 96px)); gap: 8px; margin-top: 12px; }
+.event-gallery figure { min-width: 0; padding: 3px; }
+.event-gallery a { display: block; }
+.event-gallery img { height: 76px; object-fit: cover; }
+.event-gallery figcaption { overflow-wrap: anywhere; font-size: 12px; }
+.event-gallery a:hover { outline: 2px solid var(--window-title-background); }
+.event-record .archive-link { margin-top: 10px; }
+.certificate-empty { display: flex; align-items: center; gap: 12px; padding: 14px; border: 2px groove #ddd; background: #f7f7f7; }
+.browser-viewport .certificate-empty p { margin: 0; padding: 0; border: 0; background: transparent; }
+.certificate-record { display: flex; align-items: flex-start; gap: 14px; padding: 14px; background: #fff; }
+.certificate-content { flex: 1; min-width: 0; }
+.browser-viewport .certificate-content h3 { margin: 0 0 6px; padding: 0; border: 0; }
+.browser-viewport .certificate-content p { margin-bottom: 10px; color: #444; font-size: 14px; }
+.certificate-content .archive-gallery { max-width: 400px; margin: 12px 0; }
+.certificate-content > a { display: inline-block; padding: 8px 10px; border: 2px solid; border-color: white #404040 #404040 white; background: var(--window-frame-background); color: #111; font: 14px var(--interface-font); text-decoration: none; }
+.certificate-content > a:active { border-color: #404040 white white #404040; }
 .browser-window :is(button, input, a, summary):focus-visible { outline: 2px dotted #000080; outline-offset: -3px; }
 .browser-window :is(.project-select[aria-pressed="true"], #explorer-tree button[aria-pressed="true"], #explorer-tree button[aria-current="page"]):focus-visible {
     outline-color: white;
