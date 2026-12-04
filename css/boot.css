@@ -1,0 +1,17 @@
+.boot-screen { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; border: 0; padding: 0; background: #050607; color: #d4d8d7; font: clamp(12px, 1.7vw, 16px)/1.55 "Courier New", monospace; }
+.boot-screen::backdrop { background: #050607; }
+.boot-terminal { height: 100%; padding: clamp(18px, 4vw, 48px); padding-bottom: 90px; overflow: auto; scrollbar-width: none; }
+.boot-title { color: #f4f4ee; font-weight: bold; }
+.boot-subtitle { color: #929c9a; margin-bottom: 1.5em; }
+.boot-log { white-space: pre-wrap; overflow-wrap: anywhere; }
+.boot-line.ok { color: #8ee5a5; }.boot-line.warn { color: #e9d68b; }
+.boot-cursor { display: inline-block; width: .65em; height: 1em; background: #ddd; vertical-align: middle; animation: boot-blink .7s steps(1) infinite; }
+.boot-skip { position: absolute; z-index: 2; bottom: max(18px, env(safe-area-inset-bottom)); right: 20px; border: 1px solid #a0aaa8; padding: 10px 13px; color: #eee; background: #101415; font: inherit; cursor: pointer; }
+.boot-skip:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+.boot-glitch { position: absolute; right: clamp(14px, 5vw, 60px); bottom: 55px; width: min(42vw, 500px); min-width: 220px; opacity: 0; image-rendering: pixelated; pointer-events: none; }
+.boot-screen.glitching .boot-glitch { animation: boot-reveal 500ms steps(2) forwards; }
+.boot-screen.glitching .boot-terminal { animation: boot-distort 360ms steps(2); }
+@keyframes boot-reveal { 0% { opacity: 0; transform: translateX(28px); filter: drop-shadow(-5px 0 magenta); } 35% { opacity: 1; transform: translateX(-8px); filter: drop-shadow(5px 0 cyan); } 70% { opacity: .5; transform: translateX(4px); } 100% { opacity: 1; transform: none; filter: none; } }
+@keyframes boot-distort { 25% { transform: translateX(-4px); text-shadow: 3px 0 magenta; } 60% { transform: translateX(4px); text-shadow: -3px 0 cyan; } }
+@keyframes boot-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .boot-cursor, .boot-screen.glitching .boot-glitch, .boot-screen.glitching .boot-terminal { animation: none; } }

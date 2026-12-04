@@ -1,4 +1,10 @@
 (() => {
+    if (document.querySelector(".boot-screen[open]")) {
+        document.addEventListener("alan-portfolio:boot-finished", initialize, { once: true });
+    } else {
+        initialize();
+    }
+    function initialize() {
     const config = {
         storageKey: "alan-portfolio:glitch-autostart",
         decisionMin: 1800,
@@ -504,7 +510,10 @@
 
         hasSpace = Boolean(position);
         mascot.style.visibility = hasSpace ? "visible" : "hidden";
-        if (position) setPosition(position);
+        if (position) {
+            setPosition(position);
+            showInvitation();
+        }
         if (entrancePending && canInteract()) {
             entrancePending = false;
             startupWakePending = true;
@@ -696,8 +705,21 @@
         openWindow("glitch-options");
     });
 
-    const hideInvitation = () => mascot.classList.add("is-invitation-hidden");
-    setTimeout(hideInvitation, 8000);
+    const invitationKey = "alan-portfolio:glitch-invitation-seen";
+    let invitationPending = true;
+    try { invitationPending = sessionStorage.getItem(invitationKey) !== "true"; } catch { /* O convite continua disponível sem armazenamento. */ }
+    const hideInvitation = () => {
+        invitationPending = false;
+        mascot.classList.add("is-invitation-hidden");
+    };
+    mascot.classList.add("is-invitation-hidden");
+    function showInvitation() {
+        if (!invitationPending) return;
+        invitationPending = false;
+        mascot.classList.remove("is-invitation-hidden");
+        try { sessionStorage.setItem(invitationKey, "true"); } catch { /* O convite pode aparecer novamente ao recarregar. */ }
+        setTimeout(hideInvitation, 8000);
+    }
     conversationWindow.addEventListener("desktop:open", hideInvitation);
 
     interactButton.addEventListener("click", event => {
@@ -843,4 +865,5 @@
 
     renderPose();
     refresh();
+    }
 })();

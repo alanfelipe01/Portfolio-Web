@@ -222,8 +222,7 @@
 @media (prefers-reduced-motion: no-preference) {
     .browser-window.open { animation: explorer-appear 140ms ease-out; }
     .archive-entry, #explorer-tree button { transition: background-color 120ms ease-out, color 120ms ease-out; }
-    .browser-viewport :is(.archive-cover, .archive-heading, .archive-directory, .project-browser, .archive-record),
-    .project-preview > * { animation: explorer-content-appear 160ms steps(3, end) both; }
+    .browser-viewport :is(.archive-cover, .archive-heading, .archive-directory, .project-browser, .archive-record:not(.event-record)) { animation: explorer-content-appear 160ms steps(3, end) both; }
     @keyframes explorer-appear {
         from { opacity: 0; }
         to { opacity: 1; }
@@ -249,4 +248,38 @@
     .project-select { min-height: 54px; }
     .archive-home-directory { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .archive-home-directory .archive-entry { min-height: 110px; }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .event-gallery img { transition: filter 160ms ease-out; }
+    .event-gallery a:hover img, .event-gallery a:focus-visible img { filter: brightness(1.1); }
+}
+
+/* Visualizador de fotos */
+.photo-dialog {
+    box-sizing: border-box;
+    width: min(900px, calc(100% - 24px));
+    max-width: none;
+    max-height: calc(100dvh - 24px);
+    padding: 3px;
+    overflow: auto;
+    border: 2px solid;
+    border-color: white #404040 #404040 white;
+    background: var(--window-frame-background);
+    color: #111;
+    font: 1rem var(--interface-font);
+    box-shadow: 2px 2px 0 #000;
+}
+.photo-dialog::backdrop { background: rgb(0 0 0 / 70%); }
+.photo-dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 5px 4px 8px; background: var(--window-title-background); color: white; }
+.photo-dialog button { min-height: 44px; padding: 5px 12px; border: 2px solid; border-color: white #404040 #404040 white; background: var(--window-frame-background); color: #111; font: inherit; cursor: pointer; }
+.photo-dialog button:active { border-color: #404040 white white #404040; }
+.photo-dialog button:disabled { color: #666; cursor: default; }
+.photo-dialog button:focus-visible { outline: 2px dotted #000080; outline-offset: -5px; }
+.photo-dialog-image { display: block; width: 100%; height: min(65dvh, 650px); object-fit: contain; background: #202020; }
+.photo-dialog-caption { margin: 8px; line-height: 1.4; }
+.photo-dialog-controls { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 0 8px 6px; }
+@media (prefers-reduced-motion: no-preference) {
+    .photo-dialog[open] { animation: photo-dialog-appear 180ms ease-out; }
+    @keyframes photo-dialog-appear { from { opacity: 0; scale: 0.97; } to { opacity: 1; scale: 1; } }
 }

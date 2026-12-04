@@ -57,9 +57,52 @@
         return node;
     }
 
+    const photoDialog = element("dialog", "", "photo-dialog");
+    photoDialog.setAttribute("aria-label", "Visualizador de fotos");
+    const photoHeader = element("div", "", "photo-dialog-header");
+    const photoTitle = element("strong", "Foto ampliada");
+    const photoClose = element("button", "Fechar", "photo-dialog-close");
+    photoClose.type = "button";
+    photoHeader.append(photoTitle, photoClose);
+    const photoImage = element("img", "", "photo-dialog-image");
+    const photoCaption = element("p", "", "photo-dialog-caption");
+    const photoControls = element("div", "", "photo-dialog-controls");
+    const photoPrevious = element("button", "Anterior");
+    const photoCount = element("span");
+    const photoNext = element("button", "Próxima");
+    photoPrevious.type = photoNext.type = "button";
+    photoControls.append(photoPrevious, photoCount, photoNext);
+    photoDialog.append(photoHeader, photoImage, photoCaption, photoControls);
+    document.body.append(photoDialog);
+    let photoImages = [];
+    let photoIndex = 0;
+    let photoTrigger;
+
+    function showPhoto(index) {
+        photoIndex = (index + photoImages.length) % photoImages.length;
+        const photo = photoImages[photoIndex];
+        photoImage.src = photo.src;
+        photoImage.alt = photo.alt;
+        photoCaption.textContent = photo.caption || photo.alt;
+        photoCount.textContent = `${photoIndex + 1} / ${photoImages.length}`;
+        photoPrevious.disabled = photoNext.disabled = photoImages.length < 2;
+    }
+
+    photoClose.addEventListener("click", () => photoDialog.close());
+    photoPrevious.addEventListener("click", () => showPhoto(photoIndex - 1));
+    photoNext.addEventListener("click", () => showPhoto(photoIndex + 1));
+    photoDialog.addEventListener("close", () => photoTrigger?.focus({ preventScroll: true }));
+    photoDialog.addEventListener("click", event => {
+        if (event.target === photoDialog) photoDialog.close();
+    });
+    photoDialog.addEventListener("keydown", event => {
+        if (event.key === "ArrowLeft" && photoImages.length > 1) { event.preventDefault(); showPhoto(photoIndex - 1); }
+        if (event.key === "ArrowRight" && photoImages.length > 1) { event.preventDefault(); showPhoto(photoIndex + 1); }
+    });
+
     function gallery(images, thumbnails = false) {
         const grid = element("div", "", thumbnails ? "archive-gallery event-gallery" : "archive-gallery");
-        for (const { src, alt, caption } of images) {
+        for (const [index, { src, alt, caption }] of images.entries()) {
             const figure = element("figure");
             const img = element("img");
             img.src = src;
@@ -70,7 +113,16 @@
                 link.href = src;
                 link.target = "_blank";
                 link.rel = "noopener noreferrer";
-                link.setAttribute("aria-label", "Ampliar foto: " + alt + " (nova aba)");
+                link.setAttribute("aria-label", "Ampliar foto: " + alt);
+                link.addEventListener("click", event => {
+                    if (!photoDialog.showModal || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                    event.preventDefault();
+                    photoImages = images;
+                    photoTrigger = link;
+                    showPhoto(index);
+                    photoDialog.showModal();
+                    photoClose.focus();
+                });
                 link.append(img);
                 figure.append(link);
             } else {
@@ -177,6 +229,8 @@
         }
     }
 
+    let eventObserver;
+
     function selectProject(slug) {
         const project = projects.find(item => item.slug === slug);
         const preview = page.querySelector(".project-preview");
@@ -201,6 +255,10 @@
         actions.append(routeButton("projetos/" + project.slug, "Abrir ficha completa"));
         preview.append(actions);
         if (project.images?.length) preview.append(gallery([project.images[0]]));
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && preview.animate) {
+            preview.getAnimations().forEach(animation => animation.cancel());
+            preview.animate([{ opacity: 0.65 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });
+        }
     }
 
     function renderProjects() {
@@ -258,6 +316,7 @@
             const project = projects.find(item => item.slug === event.project);
             if (project) card.append(routeButton("projetos/" + project.slug, "Conhecer " + project.name, "archive-link"));
             page.append(card);
+            if (eventObserver) eventObserver.observe(card);
         }
     }
 
@@ -288,6 +347,20 @@
 
     function render(focus = true) {
         const path = history[position];
+        if (eventObserver) eventObserver.disconnect();
+        eventObserver = null;
+        if (path === "eventos" && "IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            eventObserver = new IntersectionObserver((entries, observer) => {
+                for (const entry of entries) {
+                    if (!entry.isIntersecting) continue;
+                    observer.unobserve(entry.target);
+                    if (entry.target.animate) entry.target.animate(
+                        [{ opacity: 0.7, transform: "translateY(8px)" }, { opacity: 1, transform: "translateY(0)" }],
+                        { duration: 220, easing: "ease-out" }
+                    );
+                }
+            }, { root: page, threshold: 0.1 });
+        }
         page.replaceChildren();
         const section = sections.find(item => item.path === path);
         const project = projects.find(item => "projetos/" + item.slug === path);
