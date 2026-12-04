@@ -10,6 +10,21 @@ const clock = document.getElementById("clock-time");
 const startButton = document.querySelector(".start-button");
 const startMenu = document.getElementById("start-menu");
 
+const copyEmail = document.getElementById("copy-email");
+const copyEmailStatus = document.getElementById("copy-email-status");
+let copyEmailStatusTimer;
+
+copyEmail.addEventListener("click", async () => {
+    clearTimeout(copyEmailStatusTimer);
+    try {
+        await navigator.clipboard.writeText(document.getElementById("email-address").textContent);
+        copyEmailStatus.textContent = "Endereço copiado!";
+    } catch {
+        copyEmailStatus.textContent = "Não foi possível copiar. Selecione o endereço acima para copiá-lo.";
+    }
+    copyEmailStatusTimer = setTimeout(() => { copyEmailStatus.textContent = ""; }, 4000);
+});
+
 let highestZIndex = 10;
 const compactLayout = window.matchMedia("(max-width: 700px), (pointer: coarse)");
 
