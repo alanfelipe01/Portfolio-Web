@@ -7,7 +7,7 @@
     const restart = document.getElementById("glitch-restart");
     const end = document.getElementById("glitch-end");
     const projects = portfolioArchive.projects;
-    const initialMessage = "Miau! Eu sou o Glitch. O que você quer descobrir hoje?";
+    const initialMessage = "Eu sou o Glitch. O que você quer descobrir hoje?";
     let state = "inicio";
     let transcript = [];
     let history = [];
@@ -40,7 +40,7 @@
             ]
         },
         jogo: {
-            text: "Miau! Conheço um jogo para testar sua sorte: Campo Minado. Cuidado onde pisa!",
+            text: "Conheço um jogo para testar sua sorte: Campo Minado. Cuidado onde pisa!",
             options: [
                 { label: "Vamos jogar!", window: "campo-minado" },
                 { label: "Como funciona?", next: "regras" },

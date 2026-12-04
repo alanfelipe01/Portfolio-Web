@@ -7,6 +7,7 @@
     <link rel="icon" type="image/svg+xml" href="assets/icons/projeto-portfolio.svg">
     <script src="js/theme.js"></script>
     <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/boot.css">
     <link rel="stylesheet" href="css/desktop.css">
     <link rel="stylesheet" href="css/orbita.css">
     <link rel="stylesheet" href="css/windows.css">
@@ -48,8 +49,8 @@
         </div>
 
         <button type="button" class="desktop-icon browser-shortcut" data-window="navegador" aria-controls="navegador">
-            <span class="folder-icon"><img src="assets/icons/navegador-desktop.svg" alt="" width="48" height="48"></span>
-            <span>Navegador</span>
+            <span class="folder-icon"><img src="assets/icons/projetos.svg" alt="" width="48" height="48"></span>
+            <span>Explorador</span>
         </button>
 
         <!-- ATALHO DO GLITCH -->
@@ -123,8 +124,11 @@
                 <div class="intro-actions" aria-label="Explore meu portfólio">
                     <button type="button" class="intro-action" data-open-window="projetos" aria-controls="projetos">Ver projetos</button>
                     <a class="intro-action" href="https://www.linkedin.com/in/alan-felipe-621a72406/" target="_blank" rel="noopener noreferrer">Contato pelo LinkedIn <span class="intro-new-tab">(nova aba)</span></a>
-                    <a class="intro-action" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=alanfelipe1006%40gmail.com" target="_blank" rel="noopener noreferrer">Enviar email</a>
+                    <a class="intro-action" href="mailto:alanfelipe1006@gmail.com">Enviar e-mail</a>
+                    <button type="button" class="intro-action" id="copy-email">Copiar endereço</button>
                 </div>
+                <p class="intro-email">E-mail: <span id="email-address">alanfelipe1006@gmail.com</span></p>
+                <p class="intro-email-status" id="copy-email-status" role="status"></p>
                 <div class="skills-content">
                     <h2>Tecnologias e ferramentas</h2>
                     <fieldset>
@@ -172,7 +176,7 @@
              <!-- CONTEÚDO DA JANELA -->
             <div class="window-content projects-content">
                 <h2 id="projects-title">Meus Projetos</h2>
-                <p class="projects-intro">Explore uma visão rápida dos projetos e acesse suas páginas completas no Navegador.</p>
+                <p class="projects-intro">Explore uma visão rápida dos projetos e abra suas fichas no Explorador.</p>
                 <div class="project-list"></div>
                 <p class="projects-footer"></p>
             </div>
@@ -180,23 +184,36 @@
 
         <section class="window browser-window" id="navegador" aria-labelledby="browser-title">
             <header class="window-header">
-                <div class="window-title browser-tab" id="browser-title"><img src="assets/icons/navegador-desktop.svg" alt="" width="18" height="18"> <span id="browser-tab-title">Navegador</span></div>
+                <div class="window-title" id="browser-title"><img src="assets/icons/projetos.svg" alt="" width="18" height="18"> Explorador de arquivos</div>
                 <div class="window-buttons">
                     <button type="button" class="minimize-btn" aria-label="Minimizar janela">_</button>
                     <button type="button" class="close-btn" aria-label="Fechar janela">×</button>
                 </div>
             </header>
-            <nav class="browser-toolbar" aria-label="Navegação do aplicativo">
+            <nav class="browser-toolbar" aria-label="Navegação do explorador">
                 <button type="button" id="browser-back" aria-label="Voltar" title="Voltar" disabled><span aria-hidden="true">←</span></button>
                 <button type="button" id="browser-forward" aria-label="Avançar" title="Avançar" disabled><span aria-hidden="true">→</span></button>
-                <button type="button" id="browser-reload" aria-label="Recarregar página" title="Recarregar página"><span aria-hidden="true">⟳</span></button>
-                <button type="button" id="browser-home" aria-label="Página inicial" title="Página inicial"><span aria-hidden="true">⌂</span></button>
+                <button type="button" id="browser-reload" aria-label="Atualizar pasta" title="Atualizar pasta"><span aria-hidden="true">⟳</span></button>
+                <button type="button" id="browser-home" aria-label="Pasta inicial" title="Pasta inicial"><span aria-hidden="true">⌂</span></button>
                 <div class="browser-location">
-                    <span aria-hidden="true" class="browser-site-icon">◉</span>
-                    <input id="browser-address" aria-label="Endereço da página atual" readonly value="alan.exe/" spellcheck="false">
+                    <label for="browser-address">Endereço</label>
+                    <input id="browser-address" aria-label="Caminho da pasta atual" readonly value="C:\Alan" spellcheck="false">
                 </div>
             </nav>
-            <div class="window-content browser-viewport" id="browser-page"></div>
+            <form class="explorer-search" role="search">
+                <label for="explorer-query">Pesquisar</label>
+                <input type="search" id="explorer-query" name="query" placeholder="Projetos, eventos...">
+                <button type="submit">Buscar</button>
+            </form>
+            <div class="explorer-layout">
+                <details class="explorer-folders" open>
+                    <summary>Pastas</summary>
+                    <div class="explorer-tree-caption" aria-hidden="true">Pastas</div>
+                    <nav id="explorer-tree" aria-label="Pastas do portfólio"></nav>
+                </details>
+                <div class="window-content browser-viewport" id="browser-page"></div>
+            </div>
+            <div class="explorer-status" id="explorer-status" aria-live="polite"></div>
         </section>
 
         <section class="window mines-window" id="campo-minado" aria-label="Campo Minado">
@@ -308,9 +325,10 @@
             <nav class="start-menu" id="start-menu" aria-label="Menu Iniciar" hidden>
                 <div class="start-menu-brand" aria-hidden="true">Alan.dev</div>
                 <div class="start-menu-items">
-                    <button type="button" class="start-menu-item" data-open-window="navegador" aria-controls="navegador"><img class="start-menu-icon" src="assets/icons/navegador-desktop.svg" alt="" width="24" height="24"> Navegador</button>
+                    <button type="button" class="start-menu-item" data-open-window="navegador" aria-controls="navegador"><img class="start-menu-icon" src="assets/icons/projetos.svg" alt="" width="24" height="24"> Explorador de arquivos</button>
                     <button type="button" class="start-menu-item" data-open-window="campo-minado" aria-controls="campo-minado"><img class="start-menu-icon" src="assets/icons/campo-minado.svg" alt="" width="24" height="24"> Campo Minado</button>
                     <button type="button" class="start-menu-item" data-open-window="painel-controle" aria-controls="painel-controle"><span class="start-menu-icon control-panel-icon" aria-hidden="true">⚙</span> Painel de Controle</button>
+                    <button type="button" class="start-menu-item" id="replay-boot"><span class="start-menu-icon" aria-hidden="true">▣</span> Rever inicialização</button>
                     <hr class="start-menu-divider">
                     <a class="start-menu-item" href="https://github.com/alanfelipe01" target="_blank" rel="noopener noreferrer">
                         <svg class="start-menu-icon" aria-hidden="true" viewBox="0 0 16 16" width="42" height="42" xmlns="http://www.w3.org/2000/svg">
@@ -381,6 +399,7 @@
     <script src="js/browser-data.js"></script>
     <script src="js/browser.js"></script>
     <script src="js/glitch-geometry.js"></script>
+    <script src="js/boot.js"></script>
     <script src="js/glitch.js"></script>
     <script src="js/glitch-assistant.js"></script>
     <script src="js/minesweeper.js"></script>

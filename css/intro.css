@@ -140,6 +140,14 @@
     outline-offset: 3px;
 }
 
+.intro-email {
+    overflow-wrap: anywhere;
+}
+
+.intro-email-status:empty {
+    display: none;
+}
+
 .intro-new-tab {
     font-size: 12px;
     font-weight: normal;
