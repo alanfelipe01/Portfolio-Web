@@ -1,4 +1,4 @@
-/* Conteúdo editorial usado pela pasta Projetos e pelo navegador do desktop. */
+/* Conteúdo editorial usado pela pasta Projetos e pelo explorador do desktop. */
 const portfolioArchive = {
     projects: [
         {

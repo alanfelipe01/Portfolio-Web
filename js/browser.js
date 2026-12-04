@@ -4,7 +4,11 @@
     const address = document.getElementById("browser-address");
     const back = document.getElementById("browser-back");
     const forward = document.getElementById("browser-forward");
-    const { projects, certifications, events } = portfolioArchive;
+    const tree = document.getElementById("explorer-tree");
+    const folders = app.querySelector(".explorer-folders");
+    const status = document.getElementById("explorer-status");
+    const searchInput = document.getElementById("explorer-query");
+    const { projects, certifications, events, photos = [] } = portfolioArchive;
     const sections = [
         { path: "projetos", title: "Projetos", icon: "projetos", subtitle: "Aplicações e estudos" },
         { path: "certificacoes", title: "Certificações", icon: "curriculo", subtitle: "Cursos e certificados" },
@@ -12,6 +16,8 @@
     ];
     const history = [""];
     let position = 0;
+    if (compactLayout.matches) folders.open = false;
+    compactLayout.addEventListener("change", event => { folders.open = !event.matches; });
 
     function element(tag, text, className) {
         const node = document.createElement(tag);
@@ -86,28 +92,18 @@
     }
 
     function renderHome() {
-        const cover = heading("O que vamos descobrir hoje?", "assets/icons/navegador-desktop.svg", true);
-        cover.append(element("p", "Escolha um caminho e comece a explorar."));
-        const form = element("form", "", "archive-search");
-        form.setAttribute("role", "search");
-        const input = element("input");
-        input.type = "search";
-        input.name = "query";
-        input.placeholder = "Pesquisar no portfólio";
-        input.setAttribute("aria-label", "Pesquisar no portfólio");
-        const submit = element("button", "Pesquisar");
-        submit.type = "submit";
-        form.append(input, submit);
+        const cover = heading("Arquivos de Alan", "assets/icons/projetos.svg", true);
+        cover.append(element("p", "Escolha uma pasta para explorar."));
         const grid = element("nav", "", "archive-directory archive-home-directory");
         grid.setAttribute("aria-label", "Seções do arquivo");
         for (const item of sections) {
             grid.append(entryButton(item.path, item.title, item.subtitle, "assets/icons/" + item.icon + ".svg"));
         }
-        page.append(cover, form, grid);
+        page.append(cover, grid);
     }
 
     function renderSearch(query) {
-        page.append(heading("Resultados da pesquisa", "assets/icons/navegador-desktop.svg"));
+        page.append(heading("Resultados da pesquisa", "assets/icons/projetos.svg"));
         page.append(element("p", "Pesquisa por: " + query));
         const normalize = value => value.toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
         const term = normalize(query);
@@ -118,8 +114,11 @@
             if (matches(text)) results.append(entryButton("projetos/" + project.slug, project.name, project.summary, project.icon));
         }
         for (const section of sections) {
-            const records = section.path === "certificacoes" ? certifications : section.path === "eventos" ? events : [];
-            const found = records.some(record => matches([record.name, record.institution, record.date, record.description, record.caption, record.alt].filter(Boolean).join(" ")));
+            const records = section.path === "certificacoes" ? certifications : section.path === "eventos" ? [...events, ...photos] : [];
+            const found = records.some(record => matches([
+                record.name, record.institution, record.date, record.description, record.caption, record.alt,
+                ...(record.images || []).flatMap(image => [image.caption, image.alt])
+            ].filter(Boolean).join(" ")));
             if (matches(section.title + " " + section.subtitle) || found) {
                 results.append(entryButton(section.path, section.title, section.subtitle, "assets/icons/" + section.icon + ".svg"));
             }
@@ -200,24 +199,44 @@
             if (project) card.append(routeButton("projetos/" + project.slug, "Conhecer " + project.name, "archive-link"));
             page.append(card);
         }
+        if (photos.length) {
+            page.append(element("h3", "Galeria de fotos"), gallery(photos));
+        }
+    }
+
+    function renderTree(path) {
+        tree.replaceChildren();
+        const root = routeButton("", "C:\\Alan", "explorer-tree-root");
+        if (!path) root.setAttribute("aria-current", "page");
+        tree.append(root);
+        for (const section of sections) {
+            const button = routeButton(section.path, "", "explorer-tree-item");
+            button.append(icon("assets/icons/" + section.icon + ".svg", 20), element("span", section.title));
+            if (path === section.path) button.setAttribute("aria-current", "page");
+            tree.append(button);
+            if (section.path === "projetos" && (path === "projetos" || path.startsWith("projetos/"))) {
+                for (const project of projects) {
+                    const projectPath = "projetos/" + project.slug;
+                    const projectButton = routeButton(projectPath, "", "explorer-tree-item explorer-tree-project");
+                    projectButton.append(icon(project.icon, 18), element("span", project.name));
+                    if (path === projectPath) projectButton.setAttribute("aria-current", "page");
+                    tree.append(projectButton);
+                }
+            }
+        }
     }
 
     function render(focus = true) {
         const path = history[position];
         page.replaceChildren();
         const section = sections.find(item => item.path === path);
-        const siteHeader = element("header", "", "archive-site-header");
-        const brand = element("div", "", "archive-brand");
-        brand.append(element("strong", "Alan.exe_"), element("span", "PORTFÓLIO PESSOAL"));
-        const siteNav = element("nav", "", "archive-site-nav");
-        siteNav.setAttribute("aria-label", "Navegação do portfólio");
-        siteNav.append(routeButton("", "Início"), routeButton("projetos", "Projetos"));
-        siteHeader.append(brand, siteNav);
-        page.append(siteHeader);
+        renderTree(path);
         if (!path) {
             renderHome();
         } else if (path.startsWith("pesquisa?q=")) {
-            renderSearch(decodeURIComponent(path.slice("pesquisa?q=".length)));
+            const query = decodeURIComponent(path.slice("pesquisa?q=".length));
+            searchInput.value = query;
+            renderSearch(query);
         } else if (section) {
             page.append(heading(section.title, "assets/icons/" + section.icon + ".svg"));
             switch (path) {
@@ -232,7 +251,10 @@
             page.append(breadcrumb);
             renderProject(projects.find(item => "projetos/" + item.slug === path));
         }
-        address.value = "alan.exe/" + path;
+        const project = projects.find(item => "projetos/" + item.slug === path);
+        const location = project ? "Projetos\\" + project.name : section?.title || (path.startsWith("pesquisa?q=") ? "Pesquisa" : "");
+        address.value = "C:\\Alan" + (location ? "\\" + location : "");
+        status.textContent = location || "Pastas do portfólio";
         back.disabled = position === 0;
         forward.disabled = position === history.length - 1;
         page.scrollTop = 0;
@@ -240,7 +262,10 @@
     }
 
     function navigate(path) {
-        if (path === history[position]) return;
+        if (path === history[position]) {
+            page.querySelector("h2")?.focus({ preventScroll: true });
+            return;
+        }
         history.splice(position + 1, history.length, path);
         position++;
         render();
@@ -253,7 +278,7 @@
         navigate("projetos/" + project.slug);
     });
 
-    // A pasta original e as fichas detalhadas consultam o mesmo catálogo.
+    // A pasta de projetos e o explorador consultam o mesmo catálogo.
     const folder = document.querySelector("#projetos .project-list");
     for (const project of projects) {
         const card = element("article", "", "project-card");
@@ -278,7 +303,7 @@
         }
         const actions = element("div", "", "project-actions");
         const details = routeButton("projetos/" + project.slug, "Abrir página do projeto");
-        details.setAttribute("aria-label", "Abrir página do projeto " + project.name + " no Navegador");
+        details.setAttribute("aria-label", "Abrir projeto " + project.name + " no Explorador");
         actions.append(details);
         for (const { label, href } of project.links || []) {
             const link = externalLink(label, href);
@@ -298,15 +323,18 @@
         launcher = button;
         navigate(button.dataset.route);
     });
-    page.addEventListener("submit", event => {
-        if (!event.target.matches(".archive-search")) return;
+    app.addEventListener("submit", event => {
+        if (!event.target.matches(".explorer-search")) return;
         event.preventDefault();
         const query = event.target.elements.query.value.trim();
         if (query) navigate("pesquisa?q=" + encodeURIComponent(query));
     });
-    page.addEventListener("click", event => {
+    app.addEventListener("click", event => {
         const button = event.target.closest("[data-route]");
-        if (button) navigate(button.dataset.route);
+        if (button) {
+            if (tree.contains(button) && compactLayout.matches) folders.open = false;
+            navigate(button.dataset.route);
+        }
     });
     document.getElementById("browser-reload").addEventListener("click", () => render());
     document.getElementById("browser-home").addEventListener("click", () => navigate(""));
@@ -314,12 +342,18 @@
     forward.addEventListener("click", () => { position++; render(); });
 
     app.addEventListener("desktop:open", () => {
-        launcher = document.querySelector('.desktop-icon[data-window="navegador"]');
+        const active = document.activeElement;
+        if (active && active !== document.body && !app.contains(active)) {
+            launcher = active;
+        } else if (!launcher) {
+            launcher = document.querySelector('.desktop-icon[data-window="navegador"]');
+        }
         page.querySelector("h2").focus({ preventScroll: true });
     });
     app.addEventListener("desktop:close", () => {
         history.splice(0, history.length, "");
         position = 0;
+        searchInput.value = "";
         render(false);
         launcher?.focus({ preventScroll: true });
     });
