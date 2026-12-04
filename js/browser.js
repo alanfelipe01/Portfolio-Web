@@ -8,7 +8,7 @@
     const folders = app.querySelector(".explorer-folders");
     const status = document.getElementById("explorer-status");
     const searchInput = document.getElementById("explorer-query");
-    const { projects, certifications, events, photos = [] } = portfolioArchive;
+    const { projects, certifications, events } = portfolioArchive;
     const sections = [
         { path: "projetos", title: "Projetos", icon: "projetos", subtitle: "Aplicações e estudos" },
         { path: "certificacoes", title: "Certificações", icon: "curriculo", subtitle: "Cursos e certificados" },
@@ -125,7 +125,7 @@
             if (matches(text)) results.append(entryButton("projetos/" + project.slug, project.name, project.summary, project.icon));
         }
         for (const section of sections) {
-            const records = section.path === "certificacoes" ? certifications : section.path === "eventos" ? [...events, ...photos] : [];
+            const records = section.path === "certificacoes" ? certifications : section.path === "eventos" ? events : [];
             const found = records.some(record => matches([
                 record.name, record.institution, record.date, record.description, record.caption, record.alt,
                 ...(record.images || []).flatMap(image => [image.caption, image.alt])
@@ -258,9 +258,6 @@
             const project = projects.find(item => item.slug === event.project);
             if (project) card.append(routeButton("projetos/" + project.slug, "Conhecer " + project.name, "archive-link"));
             page.append(card);
-        }
-        if (photos.length) {
-            page.append(element("h3", "Galeria de fotos"), gallery(photos, true));
         }
     }
 

@@ -101,9 +101,5 @@ const portfolioArchive = {
                 { src: "assets/images/siara-tech-summit-retratos.jpeg", alt: "Três participantes seguram retratos ilustrados no evento." }
             ]
         }
-    ],
-    photos: [
-        { src: "assets/images/alan.jpeg", alt: "Alan Felipe em um evento de tecnologia.", caption: "Registro de um evento de tecnologia" },
-        { src: "assets/images/portfolio-desktop.jpg", alt: "Área de trabalho do portfólio com a janela Sobre mim aberta e o Glitch.", caption: "Portfolio-Web · Área de trabalho" }
     ]
 };

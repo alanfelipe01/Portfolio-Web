@@ -73,8 +73,7 @@ Edite `js/browser-data.js`. As alterações aparecem ao recarregar o portfólio.
 
 - **Projetos** — acrescente um objeto a `projects` com `slug` único (por exemplo, `ecotour`), `name`, `summary` e `icon`. A ficha aceita `description`, `distinction`, listas de `features` e `technologies`, `images` e `links` no formato `{ label, href }`. Cada projeto aparece na pasta Projetos do explorador.
 - **Certificações** — acrescente a `certifications` um objeto com `name`, `institution` e `date` (texto como deve aparecer). Inclua `href` ou `image` quando houver um comprovante.
-- **Eventos e fotos** — use `events` com `name`, `description` e, se disponíveis, `images` e o `project` correspondente ao slug de um projeto.
-  Adicione os registros da galeria a `photos`. Cada imagem usa `{ src, alt, caption }`, com caminho relativo ao portfólio, descrição acessível e legenda opcional. Esse formato também serve para imagens nas demais seções. Guarde os arquivos em `assets/images/`.
+- **Eventos e fotos** — use `events` com `name`, `description` e, se disponíveis, `images` e o `project` correspondente ao slug de um projeto. Cada imagem usa `{ src, alt, caption }`, com caminho relativo ao portfólio, descrição acessível e legenda opcional. Esse formato também serve para imagens nas demais seções. Guarde os arquivos em `assets/images/`.
 
 ## Sobre mim
 
