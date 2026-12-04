@@ -80,42 +80,75 @@ function bringToFront(windowElement) {
 // ABRIR / FECHAR / MINIMIZAR
 // =========================================
 
+const windowAnimations = new WeakMap();
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function cancelWindowAnimation(windowElement) {
+    const animation = windowAnimations.get(windowElement);
+    windowAnimations.delete(windowElement);
+    if (animation) animation.cancel();
+}
+
 function openWindow(windowId) {
     const windowElement = document.getElementById(windowId);
+    if (!windowElement) return;
 
-    if (!windowElement) {
-        return;
-    }
-
+    const wasHidden = !windowElement.classList.contains("open") || windowElement.inert;
+    cancelWindowAnimation(windowElement);
+    windowElement.inert = false;
     windowElement.classList.add("open");
+
+    if (wasHidden && !reducedMotion.matches && windowElement.animate) {
+        const animation = windowElement.animate(
+            [{ opacity: 0, scale: "0.96" }, { opacity: 1, scale: "1" }],
+            { duration: 180, easing: "ease-out" }
+        );
+        windowAnimations.set(windowElement, animation);
+        animation.finished.then(() => {
+            if (windowAnimations.get(windowElement) === animation) windowAnimations.delete(windowElement);
+        }).catch(() => {});
+    }
 
     createTaskbarButton(windowElement);
     bringToFront(windowElement);
     windowElement.dispatchEvent(new Event("desktop:open"));
 }
 
-function closeWindow(windowElement) {
-    windowElement.classList.remove("open");
-
-    const button = getTaskbarButton(windowElement.id);
-
-    if (button) {
-        button.remove();
+function hideWindow(windowElement, minimized) {
+    cancelWindowAnimation(windowElement);
+    if (reducedMotion.matches || !windowElement.animate) {
+        windowElement.classList.remove("open");
+        windowElement.inert = false;
+        return;
     }
+
+    windowElement.inert = true;
+    const animation = windowElement.animate(
+        [{ opacity: 1, scale: "1" }, { opacity: 0, scale: minimized ? "0.94" : "0.97" }],
+        { duration: 150, easing: "ease-in", fill: "forwards" }
+    );
+    windowAnimations.set(windowElement, animation);
+    animation.finished.then(() => {
+        if (windowAnimations.get(windowElement) !== animation) return;
+        windowElement.classList.remove("open");
+        windowElement.inert = false;
+        windowAnimations.delete(windowElement);
+        animation.cancel();
+    }).catch(() => {});
+}
+
+function closeWindow(windowElement) {
+    hideWindow(windowElement, false);
+    const button = getTaskbarButton(windowElement.id);
+    if (button) button.remove();
     windowElement.dispatchEvent(new Event("desktop:close"));
 }
 
 function minimizeWindow(windowElement) {
-    windowElement.classList.remove("open");
-
-    // A janela sumiu, então o botão não fica mais "apertado"
+    hideWindow(windowElement, true);
     const button = getTaskbarButton(windowElement.id);
-
-    if (button) {
-        button.classList.remove("active");
-    }
+    if (button) button.classList.remove("active");
 }
-
 
 // =========================================
 // BOTÃO NA BARRA DE TAREFAS

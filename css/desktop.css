@@ -58,3 +58,16 @@
 .desktop-icon.selected span {
     background-color: #000080;
 }
+
+
+/* Resposta discreta aos atalhos, sem mover a área clicável. */
+@media (prefers-reduced-motion: no-preference) {
+    .desktop-icon .folder-icon { transition: transform 150ms ease-out; }
+    .desktop-icon:focus-visible .folder-icon { transform: translateY(-3px); }
+    .desktop-icon:active .folder-icon { transform: translateY(0) scale(0.94); }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .desktop-icon:hover .folder-icon { transform: translateY(-3px); }
+    .desktop-icon:hover:active .folder-icon { transform: translateY(0) scale(0.94); }
+}
