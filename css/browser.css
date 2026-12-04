@@ -28,8 +28,9 @@
 }
 .browser-toolbar button { min-width: 34px; font: bold 19px Arial, sans-serif; }
 .browser-toolbar button:disabled { color: #777; cursor: default; }
-.browser-toolbar button:active:enabled, .explorer-search button:active, .project-actions button:active {
+.browser-toolbar button:active:enabled, .explorer-search button:active, .project-actions button:active, .browser-window .project-actions a:active {
     border-color: #404040 white white #404040;
+    box-shadow: inset 1px 1px #808080;
 }
 .browser-location { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
 .browser-location input, .explorer-search input {
@@ -83,7 +84,8 @@
 #explorer-tree .explorer-tree-root { font-weight: bold; }
 #explorer-tree .explorer-tree-item { padding-left: 16px; }
 #explorer-tree .explorer-tree-project { padding-left: 32px; }
-#explorer-tree button:hover, #explorer-tree button[aria-current="page"] { background: var(--window-title-background); color: white; }
+#explorer-tree button:hover { background: #ededed; }
+#explorer-tree button[aria-current="page"], #explorer-tree button[aria-pressed="true"] { background: var(--window-title-background); color: white; }
 
 .window-content.browser-viewport {
     flex: 1;
@@ -147,6 +149,34 @@
 .archive-entry strong { font: bold 16px var(--interface-font); }
 .archive-entry small { margin-top: 5px; color: #414141; font: 13px/1.4 Tahoma, Arial, sans-serif; }
 .archive-home-directory .archive-entry small { display: none; }
+.project-browser {
+    display: grid;
+    grid-template-columns: minmax(145px, 0.8fr) minmax(0, 1.2fr);
+    align-items: start;
+    gap: 16px;
+}
+.project-browser-list { display: grid; gap: 4px; }
+.project-select { min-height: 54px; padding: 7px; }
+.project-select[aria-pressed="true"], .project-select[aria-pressed="true"]:hover {
+    border-color: var(--window-title-background);
+    background: var(--window-title-background);
+    color: white;
+}
+.project-preview {
+    min-width: 0;
+    padding: 14px;
+    border: 2px solid;
+    border-color: #808080 white white #808080;
+    background: #f4f4f4;
+}
+.project-preview-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.project-preview-heading img { flex: none; image-rendering: pixelated; }
+.browser-viewport .project-preview-heading h3 { margin: 0; padding: 0; border: 0; font-size: 19px; }
+.browser-viewport .project-preview p { margin-bottom: 12px; font-size: 14px; line-height: 1.45; }
+.browser-viewport .project-preview-distinction { font-weight: bold; color: var(--window-title-background); }
+.project-preview .archive-gallery { margin-top: 14px; }
+.project-preview .archive-gallery img { max-height: 180px; object-fit: contain; background: white; }
+.project-preview .project-actions button { min-height: 44px; }
 .browser-viewport h3 { margin: 22px 0 10px; padding-bottom: 6px; border-bottom: 1px solid #c0c0c0; font: bold 17px var(--interface-font); color: var(--window-title-background); }
 .browser-viewport ul:not(.project-technologies) { padding-left: 22px; line-height: 1.5; }
 .archive-note, .archive-distinction, .archive-record { padding: 10px; border: 2px groove #ddd; background: #f7f7f7; }
@@ -167,13 +197,22 @@
 .event-gallery figure:has(img[src="assets/images/nasa-space-apps-trabalho.jpeg"]) { overflow: hidden; }
 .event-gallery img[src="assets/images/nasa-space-apps-trabalho.jpeg"] { transform: scale(1.25); transform-origin: 95% 80%; }
 .browser-window :is(button, input, a, summary):focus-visible { outline: 2px dotted #000080; outline-offset: -3px; }
+.browser-window :is(.project-select[aria-pressed="true"], #explorer-tree button[aria-pressed="true"], #explorer-tree button[aria-current="page"]):focus-visible {
+    outline-color: white;
+}
 
 @media (prefers-reduced-motion: no-preference) {
     .browser-window.open { animation: explorer-appear 140ms ease-out; }
-    .archive-entry, #explorer-tree button { transition: background-color 120ms ease-out; }
+    .archive-entry, #explorer-tree button { transition: background-color 120ms ease-out, color 120ms ease-out; }
+    .browser-viewport :is(.archive-cover, .archive-heading, .archive-directory, .project-browser, .archive-record),
+    .project-preview > * { animation: explorer-content-appear 160ms steps(3, end) both; }
     @keyframes explorer-appear {
         from { opacity: 0; }
         to { opacity: 1; }
+    }
+    @keyframes explorer-content-appear {
+        from { opacity: 0; transform: translateY(4px); }
+        to { opacity: 1; transform: translateY(0); }
     }
 }
 
@@ -187,6 +226,9 @@
     #explorer-tree button { min-height: 40px; }
     .window-content.browser-viewport { padding: 12px; }
     .project-overview { grid-template-columns: 1fr; }
+    .project-browser { grid-template-columns: 1fr; gap: 10px; }
+    .project-browser-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .project-select { min-height: 54px; }
     .archive-home-directory { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .archive-home-directory .archive-entry { min-height: 110px; }
 }

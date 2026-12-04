@@ -16,6 +16,7 @@
     ];
     const history = [""];
     let position = 0;
+    let selectedProjectSlug = projects[0]?.slug;
     if (compactLayout.matches) folders.open = false;
     compactLayout.addEventListener("change", event => { folders.open = !event.matches; });
 
@@ -166,12 +167,54 @@
         }
     }
 
-    function renderProjects() {
-        const grid = element("div", "", "archive-directory");
-        for (const project of projects) {
-            grid.append(entryButton("projetos/" + project.slug, project.name, project.summary, project.icon));
+    function selectProject(slug) {
+        const project = projects.find(item => item.slug === slug);
+        const preview = page.querySelector(".project-preview");
+        if (!project || !preview) return;
+
+        selectedProjectSlug = slug;
+        app.querySelectorAll("[data-project-select]").forEach(button => {
+            button.setAttribute("aria-pressed", String(button.dataset.projectSelect === slug));
+        });
+
+        preview.replaceChildren();
+        const header = element("div", "", "project-preview-heading");
+        header.append(icon(project.icon, 40), element("h3", project.name));
+        preview.append(header, element("p", project.summary));
+        if (project.distinction) preview.append(element("p", project.distinction, "project-preview-distinction"));
+        if (project.technologies?.length) {
+            const technologies = list(project.technologies, "project-technologies");
+            technologies.setAttribute("aria-label", "Tecnologias de " + project.name);
+            preview.append(technologies);
         }
-        page.append(projects.length ? grid : note("Nenhum projeto publicado ainda."));
+        const actions = element("div", "", "project-actions");
+        actions.append(routeButton("projetos/" + project.slug, "Abrir ficha completa"));
+        preview.append(actions);
+        if (project.images?.length) preview.append(gallery([project.images[0]]));
+    }
+
+    function renderProjects() {
+        if (!projects.length) {
+            page.append(note("Nenhum projeto publicado ainda."));
+            return;
+        }
+        const layout = element("div", "", "project-browser");
+        const projectList = element("div", "", "project-browser-list");
+        projectList.setAttribute("role", "group");
+        projectList.setAttribute("aria-label", "Selecionar projeto");
+        for (const project of projects) {
+            const button = element("button", "", "archive-entry project-select");
+            button.type = "button";
+            button.dataset.projectSelect = project.slug;
+            button.append(icon(project.icon, 32), element("strong", project.name));
+            projectList.append(button);
+        }
+        const preview = element("section", "", "project-preview");
+        preview.setAttribute("aria-label", "Prévia do projeto selecionado");
+        preview.setAttribute("aria-live", "polite");
+        layout.append(projectList, preview);
+        page.append(layout);
+        selectProject(selectedProjectSlug || projects[0].slug);
     }
 
     function renderCertifications() {
@@ -217,9 +260,12 @@
             if (section.path === "projetos" && (path === "projetos" || path.startsWith("projetos/"))) {
                 for (const project of projects) {
                     const projectPath = "projetos/" + project.slug;
-                    const projectButton = routeButton(projectPath, "", "explorer-tree-item explorer-tree-project");
+                    const projectButton = element("button", "", "explorer-tree-item explorer-tree-project");
+                    projectButton.type = "button";
+                    projectButton.dataset.projectSelect = project.slug;
                     projectButton.append(icon(project.icon, 18), element("span", project.name));
                     if (path === projectPath) projectButton.setAttribute("aria-current", "page");
+                    if (path === "projetos") projectButton.setAttribute("aria-pressed", String(project.slug === selectedProjectSlug));
                     tree.append(projectButton);
                 }
             }
@@ -230,6 +276,8 @@
         const path = history[position];
         page.replaceChildren();
         const section = sections.find(item => item.path === path);
+        const project = projects.find(item => "projetos/" + item.slug === path);
+        if (project) selectedProjectSlug = project.slug;
         renderTree(path);
         if (!path) {
             renderHome();
@@ -249,9 +297,8 @@
             breadcrumb.setAttribute("aria-label", "Localização");
             breadcrumb.append(routeButton("", "Início"), document.createTextNode("  ›  "), routeButton("projetos", "Projetos"));
             page.append(breadcrumb);
-            renderProject(projects.find(item => "projetos/" + item.slug === path));
+            renderProject(project);
         }
-        const project = projects.find(item => "projetos/" + item.slug === path);
         const location = project ? "Projetos\\" + project.name : section?.title || (path.startsWith("pesquisa?q=") ? "Pesquisa" : "");
         address.value = "C:\\Alan" + (location ? "\\" + location : "");
         status.textContent = location || "Pastas do portfólio";
@@ -330,6 +377,15 @@
         if (query) navigate("pesquisa?q=" + encodeURIComponent(query));
     });
     app.addEventListener("click", event => {
+        const selection = event.target.closest("[data-project-select]");
+        if (selection) {
+            selectedProjectSlug = selection.dataset.projectSelect;
+            if (tree.contains(selection) && compactLayout.matches) folders.open = false;
+            if (history[position] !== "projetos") navigate("projetos");
+            selectProject(selectedProjectSlug);
+            if (compactLayout.matches) page.querySelector(".project-preview")?.scrollIntoView({ block: "nearest" });
+            return;
+        }
         const button = event.target.closest("[data-route]");
         if (button) {
             if (tree.contains(button) && compactLayout.matches) folders.open = false;
@@ -353,6 +409,7 @@
     app.addEventListener("desktop:close", () => {
         history.splice(0, history.length, "");
         position = 0;
+        selectedProjectSlug = projects[0]?.slug;
         searchInput.value = "";
         render(false);
         launcher?.focus({ preventScroll: true });
